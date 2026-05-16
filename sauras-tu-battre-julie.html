@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sauras-tu battre Julie à son propre jeu ?</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1A1714;
+  --ink2: #4A4540;
+  --ink3: #8A837A;
+  --parch: #FAF6EF;
+  --parch2: #F2EBE0;
+  --parch3: #E8DDD0;
+  --rose: #C0415A;
+  --rose-l: #F9E8EC;
+  --sage: #3D6B4A;
+  --sage-l: #E8F2EB;
+  --amber: #B07828;
+  --amber-l: #FBF2E0;
+  --violet: #5E3D7A;
+  --violet-l: #EFE8F8;
+  --teal: #2A6B72;
+  --teal-l: #E4F2F3;
+  --border: #D8CEBF;
+  --shadow: 0 2px 16px rgba(26,23,20,0.10);
+  --shadow-lg: 0 8px 40px rgba(26,23,20,0.14);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--parch);
+  color: var(--ink);
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Texture subtile */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23b09880' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Barre de progression */
+#progress-bar {
+  position: fixed; top:0; left:0; right:0; height:3px;
+  background: var(--parch3); z-index:100;
+}
+#progress-fill {
+  height:100%; width:0%;
+  background: linear-gradient(90deg, var(--rose), var(--amber));
+  transition: width 0.5s ease;
+}
+
+/* ======= LAYOUT ======= */
+#app {
+  position: relative; z-index:1;
+  min-height:100vh;
+  display:flex; flex-direction:column; align-items:center;
+  padding: 32px 16px 64px;
+}
+
+/* ======= SCREENS ======= */
+.screen { display:none; width:100%; max-width:640px; animation: fade-in 0.4s ease; }
+.screen.active { display:block; }
+@keyframes fade-in { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+/* ======= INTRO ======= */
+.intro-masthead {
+  text-align:center;
+  padding: 0 0 40px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 36px;
+}
+.intro-eyebrow {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--rose);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.intro-eyebrow::before, .intro-eyebrow::after {
+  content:'';
+  display:inline-block;
+  width:40px; height:1px;
+  background: var(--rose);
+  opacity:0.5;
+}
+.intro-masthead h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(30px, 7vw, 52px);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+.intro-masthead h1 em {
+  font-style: italic;
+  color: var(--rose);
+}
+.intro-masthead .subtitle {
+  font-size: 14px;
+  color: var(--ink3);
+  line-height: 1.6;
+  max-width: 400px;
+  margin: 16px auto 0;
+}
+
+/* Chips catégories */
+.cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 36px;
+}
+.cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: var(--parch2);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.cat-chip .dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+/* Section joueurs */
+.section-head {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+#players-list { margin-bottom: 10px; }
+.player-row {
+  display: flex; gap: 8px; align-items: center; margin-bottom: 8px;
+}
+.player-row .avi {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink:0;
+}
+.player-row input {
+  flex:1;
+  background: var(--parch2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight:500;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.player-row input:focus { border-color: var(--rose); }
+.player-row input::placeholder { color: var(--ink3); font-weight:400; }
+.btn-rm {
+  background: #F9E0E0; color: #B03030;
+  border:none; border-radius:10px;
+  width:38px; height:38px;
+  font-size:17px; cursor:pointer;
+  transition: background 0.2s;
+  flex-shrink:0;
+}
+.btn-rm:hover { background:#f5c8c8; }
+.btn-add {
+  width:100%;
+  background: transparent;
+  border: 1.5px dashed var(--border);
+  color: var(--ink3);
+  padding: 10px;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight:600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 24px;
+}
+.btn-add:hover { border-color: var(--rose); color: var(--rose); background: var(--rose-l); }
+
+/* Boutons principaux */
+.btn-main {
+  width:100%;
+  background: var(--ink);
+  color: var(--parch);
+  border: none; border-radius: 12px;
+  padding: 16px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; font-weight:700;
+  letter-spacing:0.3px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 4px 18px rgba(26,23,20,0.2);
+}
+.btn-main:hover { background: #2e2a26; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(26,23,20,0.25); }
+.btn-main:active { transform: translateY(0); }
+.btn-main:disabled { background: var(--border); color: var(--ink3); box-shadow:none; cursor:not-allowed; transform:none; }
+
+/* ======= ÉCRAN TOUR ======= */
+#screen-turn { text-align: center; }
+.turn-card {
+  background: var(--parch2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 48px 32px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.turn-card::before {
+  content: '✦';
+  position: absolute;
+  top: -20px; right: -10px;
+  font-size: 120px;
+  color: var(--border);
+  opacity: 0.4;
+  line-height:1;
+}
+.turn-label {
+  font-size: 11px; font-weight:600;
+  letter-spacing:3px; text-transform:uppercase;
+  color: var(--ink3); margin-bottom:12px;
+}
+.turn-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 8vw, 56px);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.turn-sub { font-size: 14px; color: var(--ink3); margin-bottom: 32px; }
+.btn-ready {
+  display: inline-block;
+  background: transparent;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  padding: 13px 36px;
+  border-radius: 8px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px; font-weight:700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-ready:hover { background: var(--ink); color: var(--parch); }
+
+/* ======= SCOREBOARD ======= */
+.scoreboard {
+  background: var(--parch2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.score-chip {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  flex:1; min-width: 110px;
+  transition: all 0.3s;
+  background: var(--parch);
+}
+.score-chip.active {
+  border-color: var(--rose);
+  background: var(--rose-l);
+}
+.score-chip .avi { font-size:18px; flex-shrink:0; }
+.score-chip .sc-info { flex:1; min-width:0; }
+.score-chip .sc-name {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight:700;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.score-chip .sc-pts { font-size:12px; color:var(--ink3); font-weight:500; }
+.score-chip .sc-badge {
+  font-size: 11px; font-weight:700;
+  color: var(--rose);
+  white-space:nowrap;
+}
+
+/* ======= QUESTION ======= */
+#screen-question { padding: 0; }
+.q-wrap {
+  background: var(--parch2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.q-header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:20px; flex-wrap:wrap; gap:8px;
+}
+.q-cat {
+  display:inline-flex; align-items:center; gap:6px;
+  padding: 5px 12px; border-radius:20px;
+  font-size: 12px; font-weight:700;
+}
+.q-who {
+  font-size:12px; font-weight:700;
+  color: var(--ink2);
+  background: var(--parch3);
+  padding: 5px 12px; border-radius:20px;
+}
+.q-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size:13px; font-style:italic;
+  color:var(--ink3);
+  text-align:right;
+  margin-bottom:6px;
+}
+.q-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(19px, 4vw, 25px);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Options */
+.opts { display:flex; flex-direction:column; gap:9px; margin-bottom:18px; }
+.opt {
+  display:flex; align-items:center; gap:12px;
+  background: var(--parch);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 15px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight:500;
+  color: var(--ink);
+  cursor: pointer;
+  text-align:left;
+  transition: all 0.2s;
+  width:100%;
+}
+.opt-letter {
+  width:28px; height:28px; border-radius:7px;
+  background: var(--parch3); color:var(--ink2);
+  font-family: 'Cormorant Garamond', serif;
+  font-size:14px; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:all 0.2s;
+}
+.opt:hover:not(.disabled) { border-color:var(--ink2); background:var(--parch2); }
+.opt:hover:not(.disabled) .opt-letter { background:var(--ink); color:var(--parch); }
+.opt.correct { border-color:var(--sage)!important; background:var(--sage-l)!important; }
+.opt.correct .opt-letter { background:var(--sage)!important; color:#fff!important; }
+.opt.wrong { border-color:var(--rose)!important; background:var(--rose-l)!important; animation:shake 0.4s ease; }
+.opt.wrong .opt-letter { background:var(--rose)!important; color:#fff!important; }
+.opt.show-ok { border-color:var(--sage)!important; background:var(--sage-l)!important; opacity:1!important; }
+.opt.show-ok .opt-letter { background:var(--sage)!important; color:#fff!important; }
+.opt.disabled { pointer-events:none; opacity:0.42; }
+
+/* Feedback */
+.fb-box {
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.65;
+  font-weight: 500;
+  display: none;
+  margin-bottom: 14px;
+  animation: slide-up 0.3s ease;
+}
+.fb-box.ok { background:var(--sage-l); border-left:4px solid var(--sage); color:#1e5230; }
+.fb-box.ko { background:var(--rose-l); border-left:4px solid var(--rose); color:#7a1c30; }
+.fb-box.show { display:block; }
+
+.btn-next {
+  width:100%;
+  background: var(--ink);
+  color: var(--parch);
+  border:none; border-radius:12px;
+  padding: 14px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size:17px; font-weight:700;
+  cursor:pointer; display:none;
+  transition: background 0.2s, transform 0.15s;
+}
+.btn-next.show { display:block; animation:slide-up 0.3s ease; }
+.btn-next:hover { background:#2e2a26; transform:translateY(-1px); }
+
+/* ======= SCORES MI-PARCOURS ======= */
+.mid-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px; font-weight:700;
+  text-align:center; margin-bottom:4px;
+}
+.mid-sub { text-align:center; color:var(--ink3); font-size:14px; margin-bottom:24px; }
+.lb { display:flex; flex-direction:column; gap:9px; margin-bottom:28px; }
+.lb-row {
+  display:flex; align-items:center; gap:12px;
+  background:var(--parch2); border:1.5px solid var(--border);
+  border-radius:12px; padding:13px 15px;
+}
+.lb-row.first { border-color:var(--amber); background:var(--amber-l); }
+.lb-rank {
+  width:26px; height:26px; border-radius:7px;
+  background:var(--border); display:flex; align-items:center; justify-content:center;
+  font-family:'Cormorant Garamond',serif; font-size:14px; font-weight:700; color:var(--ink2);
+  flex-shrink:0;
+}
+.lb-row.first .lb-rank { background:var(--amber); color:#fff; }
+.lb-name { flex:1; font-weight:700; font-size:15px; }
+.lb-pts { font-family:'Cormorant Garamond',serif; font-weight:700; font-size:20px; color:var(--rose); }
+.lb-row.first .lb-pts { color:var(--amber); }
+
+/* ======= RÉSULTAT FINAL ======= */
+.result-hero {
+  background: var(--ink);
+  border-radius: 20px;
+  padding: 40px 28px;
+  text-align:center;
+  margin-bottom:24px;
+  position:relative; overflow:hidden;
+}
+.result-hero::after {
+  content:'✦';
+  position:absolute; bottom:-30px; right:-10px;
+  font-size:160px; color:rgba(255,255,255,0.04); line-height:1;
+}
+.result-trophy { font-size:56px; margin-bottom:14px; animation:bounce-in 0.6s cubic-bezier(0.175,0.885,0.32,1.275); }
+.result-hero h2 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px; font-weight:700; color:#fff; margin-bottom:8px;
+}
+.result-winner {
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px; font-style:italic; color: #E8C070;
+  margin-bottom:6px;
+}
+.result-hero p { font-size:14px; color:rgba(255,255,255,0.5); }
+
+/* Podium */
+.podium {
+  display:flex; align-items:flex-end; justify-content:center;
+  gap:8px; margin-bottom:24px; min-height:155px;
+}
+.pod-col { display:flex; flex-direction:column; align-items:center; gap:6px; flex:1; max-width:130px; }
+.pod-avi { font-size:24px; }
+.pod-name { font-family:'DM Sans',sans-serif; font-size:13px; font-weight:700; text-align:center; word-break:break-word; }
+.pod-pts { font-size:12px; color:var(--ink3); font-weight:600; }
+.pod-block {
+  width:100%; border-radius:8px 8px 0 0;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700;
+}
+.pod-col.p1 .pod-block { height:110px; background:var(--amber-l); border:2px solid var(--amber); color:var(--amber); }
+.pod-col.p2 .pod-block { height:78px; background:var(--rose-l); border:2px solid var(--rose); color:var(--rose); }
+.pod-col.p3 .pod-block { height:54px; background:var(--sage-l); border:2px solid var(--sage); color:var(--sage); }
+
+.final-rank { background:var(--parch2); border-radius:16px; border:1px solid var(--border); overflow:hidden; margin-bottom:24px; }
+.fr-row { display:flex; align-items:center; gap:12px; padding:13px 16px; border-bottom:1px solid var(--border); }
+.fr-row:last-child { border-bottom:none; }
+.fr-n { font-family:'Cormorant Garamond',serif; font-size:15px; font-weight:700; color:var(--ink3); width:20px; }
+.fr-avi { font-size:18px; }
+.fr-name { flex:1; font-weight:700; font-size:14px; }
+.fr-pts { font-family:'Cormorant Garamond',serif; font-weight:700; font-size:18px; color:var(--rose); }
+
+/* Confettis */
+.cfti { position:fixed; pointer-events:none; z-index:999; animation:fall linear forwards; }
+@keyframes fall { 0%{opacity:1;transform:translateY(0) rotate(0)} 100%{opacity:0;transform:translateY(110vh) rotate(720deg)} }
+
+/* Animations communes */
+@keyframes bounce-in { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+@keyframes slide-up { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+
+@media(max-width:480px) {
+  #app { padding:20px 12px 48px; }
+  .q-wrap { padding:20px 16px; }
+}
+</style>
+</head>
+<body>
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<div id="app">
+
+<!-- ===== INTRO ===== -->
+<div class="screen active" id="screen-intro">
+  <div class="intro-masthead">
+    <div class="intro-eyebrow">✦ Quiz · Anniversaire ✦</div>
+    <h1>Sauras-tu battre<br><em>Julie</em> à son propre jeu ?</h1>
+    <p class="subtitle">Toutes les questions que tu n'attendais pas… À toi de jouer.</p>
+  </div>
+
+
+
+  <div class="section-head">Les joueurs</div>
+  <div id="players-list">
+    <div class="player-row">
+      <div class="avi" style="background:#F9E8EC">🌸</div>
+      <input type="text" placeholder="Prénom du joueur 1" maxlength="20" oninput="updateCount()">
+    </div>
+  </div>
+  <button class="btn-add" onclick="addPlayer()">＋ Ajouter un joueur</button>
+  <button class="btn-main" id="btn-start" onclick="startGame()" disabled>Commencer le quiz →</button>
+</div>
+
+<!-- ===== TOUR ===== -->
+<div class="screen" id="screen-turn">
+  <div class="turn-card">
+    <div class="turn-label">C'est le tour de</div>
+    <div class="turn-name" id="turn-name">—</div>
+    <div class="turn-sub" id="turn-sub">Question 1 sur 10</div>
+    <button class="btn-ready" onclick="loadQuestion()">Je suis prêt·e !</button>
+  </div>
+</div>
+
+<!-- ===== SCORES MI-PARCOURS ===== -->
+<div class="screen" id="screen-mid">
+  <div class="mid-title">📊 Mi-parcours</div>
+  <div class="mid-sub" id="mid-sub"></div>
+  <div class="lb" id="lb"></div>
+  <button class="btn-main" onclick="resumeGame()">Continuer →</button>
+</div>
+
+<!-- ===== QUESTION ===== -->
+<div class="screen" id="screen-question">
+  <div class="scoreboard" id="scoreboard"></div>
+  <div class="q-wrap">
+    <div class="q-header">
+      <div class="q-cat" id="q-cat">🎯</div>
+      <div class="q-who" id="q-who">Joueur</div>
+    </div>
+    <div class="q-num" id="q-num">Q1 / 10</div>
+    <div class="q-text" id="q-text">Question…</div>
+    <div class="opts" id="opts"></div>
+    <div class="fb-box" id="fb-box"></div>
+    <button class="btn-next" id="btn-next" onclick="nextTurn()">Suivant →</button>
+  </div>
+</div>
+
+<!-- ===== RÉSULTAT ===== -->
+<div class="screen" id="screen-result">
+  <div class="result-hero">
+    <div class="result-trophy">🏆</div>
+    <h2>Quiz terminé !</h2>
+    <div class="result-winner" id="result-winner"></div>
+    <p id="result-sub"></p>
+  </div>
+  <div class="podium" id="podium"></div>
+  <div class="final-rank" id="final-rank"></div>
+  <button class="btn-main" onclick="resetGame()">🎉 Rejouer</button>
+</div>
+
+</div>
+
+<script>
+// ============================================================
+// BANQUE DE QUESTIONS
+// ============================================================
+const ALL_Q = [
+
+  // 👗 MODE
+  {cat:"👗 Mode", bg:"#F9E8EC", col:"#C0415A",
+   q:"Quel style vestimentaire est revenu en force sur les podiums depuis 2023 ?",
+   opts:["Style bohème années 70","Minimalisme scandinave","Style Y2K (années 2000)","Cottagecore fleuri"], ok:2,
+   fb:"Le style Y2K a explosé ! Low-rise jeans, baguette bags… tout est revenu depuis Miu Miu et Blumarine."},
+  {cat:"👗 Mode", bg:"#F9E8EC", col:"#C0415A",
+   q:"Quelle marque de sneakers symbolise le luxe décontracté en 2024 ?",
+   opts:["New Balance 550","Nike Air Force 1","Adidas Gazelle","Salomon XT-6"], ok:0,
+   fb:"La New Balance 550 portée par toutes les it-girls — sa silhouette rétro est parfaite avec robe midi ou jean large."},
+  {cat:"👗 Mode", bg:"#F9E8EC", col:"#C0415A",
+   q:"Quelle tendance maquillage a dominé les défilés en 2024 ?",
+   opts:["Smoky eye charbonneux","Clean girl no-makeup","Graphic eyeliner coloré","Gloss rosé effet poupée"], ok:2,
+   fb:"Le graphic liner coloré — lilas, bleu électrique — a dominé Valentino, Dior et Givenchy."},
+  {cat:"👗 Mode", bg:"#F9E8EC", col:"#C0415A",
+   q:"Quelle couleur a dominé les podiums printemps-été 2024 ?",
+   opts:["Rouge vif","Beige beurre (butter yellow)","Bleu cobalt","Vert olive"], ok:1,
+   fb:"Le butter yellow a envahi les podiums de Bottega Veneta à Jacquemus."},
+  {cat:"👗 Mode", bg:"#F9E8EC", col:"#C0415A",
+   q:"Qu'est-ce que le 'quiet luxury' ?",
+   opts:["Vêtements très colorés et flashy","Style discret et costeux sans logo","Matières recyclées uniquement","Mode vintage de marché"], ok:1,
+   fb:"Le quiet luxury (popularisé par Succession) mise sur des matières nobles et l'absence totale de logos."},
+  {cat:"👗 Mode", bg:"#F9E8EC", col:"#C0415A",
+   q:"Quel jean a remplacé le skinny en tendance ?",
+   opts:["Baggy large","Flare évasé","Mom jean taille haute","Les deux premiers"], ok:3,
+   fb:"Le baggy et le flare ont tous deux détrôné le skinny. Les deux dominent depuis 2022."},
+  {cat:"👗 Mode", bg:"#F9E8EC", col:"#C0415A",
+   q:"Quelle tendance coiffure a envahi les réseaux en 2024 ?",
+   opts:["Carré plongeant","Tresses boxer","Bun texturé 'undone'","Lissage brésilien"], ok:2,
+   fb:"Le bun négligé et texturé, l'air 'sorti du lit mais stylé', a dominé les feeds beauté en 2024."},
+  {cat:"👗 Mode", bg:"#F9E8EC", col:"#C0415A",
+   q:"Quel accessoire emblématique est revenu en 2023–2024 ?",
+   opts:["Chapeau cloche","Baguette bag","Sac banane","Pochette transparente"], ok:1,
+   fb:"La baguette bag Fendi, emblème Y2K, est redevenue l'accessoire phare."},
+
+  // 🏃 RUNNING
+  {cat:"🏃 Running", bg:"#E8F2EB", col:"#3D6B4A",
+   q:"Quelle règle d'or pour progresser sans se blesser ?",
+   opts:["Sprinter fort dès le départ","Augmenter le volume de max 10 % par semaine","Courir tous les jours","S'entraîner uniquement sur asphalte"], ok:1,
+   fb:"La règle des 10 % est sacrée pour éviter fractures de stress et fasciite plantaire."},
+  {cat:"🏃 Running", bg:"#E8F2EB", col:"#3D6B4A",
+   q:"Quel ratio pour un fractionné efficace ?",
+   opts:["10 min effort / 30 sec repos","1 min effort / 1 min récup","Sprint 5 sec / marche 2 min","3 km puis étirements"], ok:1,
+   fb:"Le 1:1 est la base du fractionné pour améliorer le VO2 max."},
+  {cat:"🏃 Running", bg:"#E8F2EB", col:"#3D6B4A",
+   q:"Quel est le meilleur moment pour courir selon les études ?",
+   opts:["5h du matin à jeun","Matin après petit-déjeuner","Fin d'après-midi (16h–18h)","Après le dîner"], ok:2,
+   fb:"La performance est à son pic en fin d'après-midi, quand la température corporelle est maximale."},
+  {cat:"🏃 Running", bg:"#E8F2EB", col:"#3D6B4A",
+   q:"Quelle blessure est la plus courante chez les runners débutantes ?",
+   opts:["Déchirure du LCA","Syndrome de l'essuie-glace","Fracture du tibia","Tendinite achilléenne"], ok:1,
+   fb:"Le syndrome de la bandelette ilio-tibiale touche celles qui augmentent trop vite leur volume."},
+  {cat:"🏃 Running", bg:"#E8F2EB", col:"#3D6B4A",
+   q:"Qu'est-ce que le 'mur du marathon' ?",
+   opts:["Un obstacle physique sur le tracé","L'épuisement des réserves de glycogène vers le 30e km","Une crampe inévitable","La douleur aux pieds liée aux chaussures"], ok:1,
+   fb:"Le mur survient quand les réserves de glycogène s'épuisent (~30 km) — le corps bascule sur les lipides, bien moins efficaces."},
+  {cat:"🏃 Running", bg:"#E8F2EB", col:"#3D6B4A",
+   q:"Que signifie 'PB' dans le jargon running ?",
+   opts:["Pause Boisson","Personal Best","Poids du Corps","Plan de Base"], ok:1,
+   fb:"PB = Personal Best, son record personnel sur une distance. L'objectif ultime de tout runner !"},
+  {cat:"🏃 Running", bg:"#E8F2EB", col:"#3D6B4A",
+   q:"Quelle chaussure a dominé les podiums marathon en 2024 ?",
+   opts:["Asics Gel-Kayano","Nike Vaporfly / Alphafly","Brooks Ghost","New Balance Fresh Foam"], ok:1,
+   fb:"La Nike Alphafly 3 et la Vaporfly 3, avec leur plaque carbone et mousse ZoomX, dominent les podiums."},
+
+  // 🌿 TERRASSE
+  {cat:"🌿 Terrasse", bg:"#FBF2E0", col:"#B07828",
+   q:"Quel cocktail est LA tendance des terrasses depuis 2024 ?",
+   opts:["Virgin Mojito","Soda pétillant","Spritz Aperol sans alcool","Hugo Spritz 0 %"], ok:3,
+   fb:"Le Hugo Spritz 0 % (fleur de sureau, citron vert, menthe, eau pétillante) est le mocktail star des terrasses."},
+  {cat:"🌿 Terrasse", bg:"#FBF2E0", col:"#B07828",
+   q:"Quelle boisson tendance a envahi les terrasses parisiennes en 2024 ?",
+   opts:["Flat white australien","Matcha latte froid","Café tonic","Espresso tonic"], ok:3,
+   fb:"L'espresso tonic (shot d'espresso sur eau tonique glacée) est LA boisson de terrasse du moment."},
+  {cat:"🌿 Terrasse", bg:"#FBF2E0", col:"#B07828",
+   q:"Quel vin rosé est la référence de la terrasse provençale ?",
+   opts:["Côtes de Provence","Tavel","Bandol","Sancerre rosé"], ok:0,
+   fb:"Le Côtes de Provence rosé pâle et sec — la Provence produit 40 % des rosés français."},
+  {cat:"🌿 Terrasse", bg:"#FBF2E0", col:"#B07828",
+   q:"Quel est le cocktail le plus commandé en terrasse en France ?",
+   opts:["Mojito","Spritz à l'Aperol","Gin tonic","Pina colada"], ok:1,
+   fb:"Le Spritz à l'Aperol a détrôné le mojito depuis 2015 et reste le roi incontesté des terrasses françaises."},
+  {cat:"🌿 Terrasse", bg:"#FBF2E0", col:"#B07828",
+   q:"Quel snack est le plus emblématique de l'apéro français ?",
+   opts:["Nachos","Olives et saucisson","Chips paprika","Crackers fromage"], ok:1,
+   fb:"Olives, saucisson et cornichons : le trio sacré de l'apéro à la française."},
+  {cat:"🌿 Terrasse", bg:"#FBF2E0", col:"#B07828",
+   q:"Qu'est-ce qu'un bar à vin nature ?",
+   opts:["Aucune différence avec un bar classique","Vins sans sulfites ajoutés, issus d'agriculture bio","Vins moins chers","Vins en boîte uniquement"], ok:1,
+   fb:"Le vin nature : sans intrants chimiques ni sulfites ajoutés. Vivant, parfois trouble, très tendance dans les bars branchés."},
+
+  // 🎀 POLE DANCE
+  {cat:"🎀 Pole Dance", bg:"#EFE8F8", col:"#5E3D7A",
+   q:"Quel élément est indispensable avant d'apprendre à tourner sur la barre ?",
+   opts:["Le body wave au sol","Le grip et la tenue de barre","Le grand écart horizontal","Le handstand"], ok:1,
+   fb:"Le grip est la fondation absolue — sans bonne tenue de barre, aucune figure en hauteur n'est sécurisée."},
+  {cat:"🎀 Pole Dance", bg:"#EFE8F8", col:"#5E3D7A",
+   q:"Quelle partie du corps est la plus sollicitée en figures statiques ?",
+   opts:["Mollets et chevilles","Abdominaux et dos","Triceps uniquement","Ischio-jambiers"], ok:1,
+   fb:"Les abdos et le dos (gainage profond) sont au cœur de toutes les figures statiques en pole."},
+  {cat:"🎀 Pole Dance", bg:"#EFE8F8", col:"#5E3D7A",
+   q:"Pourquoi éviter la crème hydratante avant une séance ?",
+   opts:["Ça abîme la barre","La peau glissante empêche le grip","Ça irrite la peau","C'est une superstition"], ok:1,
+   fb:"La crème lubrifie la peau et fait perdre toute adhérence sur la barre — fatal en pole dance !"},
+  {cat:"🎀 Pole Dance", bg:"#EFE8F8", col:"#5E3D7A",
+   q:"Quel muscle est essentiel pour sécuriser les figures en hauteur ?",
+   opts:["Fléchisseurs du poignet","Grand dorsal (latissimus dorsi)","Quadriceps","Trapèze inférieur"], ok:1,
+   fb:"Le grand dorsal est le moteur principal de la traction. Sans lui, impossible de tenir les figures aériennes."},
+  {cat:"🎀 Pole Dance", bg:"#EFE8F8", col:"#5E3D7A",
+   q:"Qu'est-ce que le 'pole art' par opposition au 'pole sport' ?",
+   opts:["Le pole art est moins technique","Le pole art privilégie l'expression artistique","Le pole art n'utilise pas de barre","Ce sont des synonymes"], ok:1,
+   fb:"Le pole art est axé sur l'expression et la chorégraphie — le pole sport se concentre sur la compétition technique."},
+  {cat:"🎀 Pole Dance", bg:"#EFE8F8", col:"#5E3D7A",
+   q:"Quelle est la matière standard des barres professionnelles ?",
+   opts:["Aluminium brossé","Acier inoxydable ou laiton chromé","Plastique renforcé","Fibre de carbone"], ok:1,
+   fb:"Acier inoxydable (neutre) ou laiton (adhérence chaude) — diamètre standard 45 mm."},
+
+  // 📚 LITTÉRATURE
+  {cat:"📚 Littérature", bg:"#E4F2F3", col:"#2A6B72",
+   q:"Qui a écrit 'À la recherche du temps perdu' ?",
+   opts:["Gustave Flaubert","Marcel Proust","André Gide","Stendhal"], ok:1,
+   fb:"Marcel Proust a écrit cette somme de 7 volumes entre 1913 et 1927. La madeleine trempée dans le thé reste l'une des images les plus célèbres de la littérature mondiale."},
+  {cat:"📚 Littérature", bg:"#E4F2F3", col:"#2A6B72",
+   q:"Quel roman de Simone de Beauvoir raconte l'histoire de deux femmes libres dans le Paris de l'après-guerre ?",
+   opts:["L'Invitée","Les Mandarins","Mémoires d'une jeune fille rangée","La Force de l'âge"], ok:1,
+   fb:"Les Mandarins (1954), prix Goncourt, dépeint l'intelligentsia parisienne de l'après-guerre à travers le regard de femmes en quête de liberté."},
+  {cat:"📚 Littérature", bg:"#E4F2F3", col:"#2A6B72",
+   q:"Dans quel roman Stendhal décrit-il l'ascension sociale de Julien Sorel ?",
+   opts:["La Chartreuse de Parme","Le Rouge et le Noir","Armance","Lucien Leuwen"], ok:1,
+   fb:"Le Rouge et le Noir (1830) suit Julien Sorel, jeune ambitieux qui cherche à s'élever par l'armée ou l'Église dans la France de la Restauration."},
+  {cat:"📚 Littérature", bg:"#E4F2F3", col:"#2A6B72",
+   q:"Quel auteur a écrit 'L'Étranger' et 'La Peste' ?",
+   opts:["Jean-Paul Sartre","Albert Camus","André Malraux","Louis-Ferdinand Céline"], ok:1,
+   fb:"Albert Camus, prix Nobel 1957, a écrit L'Étranger (1942) et La Peste (1947), deux piliers de la littérature de l'absurde."},
+  {cat:"📚 Littérature", bg:"#E4F2F3", col:"#2A6B72",
+   q:"Qui est l'autrice du roman 'Beloved' sur la mémoire de l'esclavage ?",
+   opts:["Maya Angelou","Toni Morrison","Alice Walker","Zora Neale Hurston"], ok:1,
+   fb:"Toni Morrison, prix Nobel 1993, a écrit Beloved (1987) — roman bouleversant sur la mémoire traumatique de l'esclavage aux États-Unis."},
+  {cat:"📚 Littérature", bg:"#E4F2F3", col:"#2A6B72",
+   q:"Dans 'Madame Bovary', quelle est la tragédie centrale d'Emma ?",
+   opts:["Elle est trahie par son mari","Elle rêve d'une vie romanesque que la réalité ne peut offrir","Elle perd tous ses biens au jeu","Elle est bannie de sa ville"], ok:1,
+   fb:"Flaubert dépeint Emma Bovary écrasée par le fossé entre ses rêves romantiques (nourris par les romans) et la médiocrité de sa vie provinciale — un conflit universel et intemporel."},
+  {cat:"📚 Littérature", bg:"#E4F2F3", col:"#2A6B72",
+   q:"Quel mouvement littéraire est associé à Baudelaire et 'Les Fleurs du Mal' ?",
+   opts:["Romantisme","Naturalisme","Symbolisme / modernité poétique","Surréalisme"], ok:2,
+   fb:"Les Fleurs du Mal (1857) marquent la naissance de la modernité poétique et annoncent le symbolisme — Baudelaire y explore le Beau à travers le mal, la mélancolie et la ville."},
+  {cat:"📚 Littérature", bg:"#E4F2F3", col:"#2A6B72",
+   q:"Quel auteur contemporain a écrit 'Leurs enfants après eux', prix Goncourt 2018 ?",
+   opts:["Édouard Louis","Nicolas Mathieu","Laurent Binet","Leïla Slimani"], ok:1,
+   fb:"Nicolas Mathieu a remporté le Goncourt 2018 avec ce roman social qui suit deux adolescents dans un bassin minier lorrain en déclin — fresque de la France ouvrière des années 90."},
+  {cat:"📚 Littérature", bg:"#E4F2F3", col:"#2A6B72",
+   q:"Qui a écrit 'La Promesse de l'aube', roman autobiographique empreint d'amour maternel ?",
+   opts:["Patrick Modiano","Romain Gary","Georges Perec","Michel Houellebecq"], ok:1,
+   fb:"Romain Gary a écrit La Promesse de l'aube (1960), portrait magnifique de sa mère et récit de sa propre formation — l'un des plus beaux livres sur l'amour maternel."},
+  {cat:"📚 Littérature", bg:"#E4F2F3", col:"#2A6B72",
+   q:"Quel roman de Virginie Despentes a bouleversé la littérature française des années 2000 ?",
+   opts:["Apocalypse Bébé","King Kong Théorie","Baise-moi","Vernon Subutex"], ok:2,
+   fb:"Baise-moi (1994) et sa version film (2000) ont créé la controverse. Virginie Despentes a ensuite théorisé son féminisme radical dans King Kong Théorie (2006), essai culte."},
+
+  // ⚖️ DROIT PÉNAL / DÉSOBÉISSANCE
+  {cat:"⚖️ Droit pénal", bg:"#EAEAE6", col:"#1A1714",
+   q:"Qu'est-ce que la désobéissance civile selon Henry David Thoreau ?",
+   opts:["Un acte terroriste légalement défini","Un refus non-violent et public d'obéir à une loi jugée injuste","Une forme de grève légale","Un droit constitutionnel américain"], ok:1,
+   fb:"Thoreau (1849) théorise la désobéissance civile comme refus non-violent et assumé d'une loi contraire à la conscience morale — texte fondateur de Gandhi et Martin Luther King."},
+  {cat:"⚖️ Droit pénal", bg:"#EAEAE6", col:"#1A1714",
+   q:"Quel article du Code pénal français consacre l'état de nécessité ?",
+   opts:["Article 121-3","Article 122-4","Article 122-7","Article 111-1"], ok:2,
+   fb:"L'article 122-7 du Code pénal dispose que n'est pas pénalement responsable la personne qui accomplit un acte nécessaire pour faire cesser un danger actuel ou imminent."},
+  {cat:"⚖️ Droit pénal", bg:"#EAEAE6", col:"#1A1714",
+   q:"Quelle est la principale distinction entre désobéissance civile et objection de conscience ?",
+   opts:["Aucune distinction","La désobéissance est publique et collective, l'objection est individuelle","L'objection est toujours justifiée pénalement","La désobéissance est réservée aux juristes"], ok:1,
+   fb:"La désobéissance civile est un acte public et collectif visant à changer la loi ; l'objection de conscience est un refus individuel et privé de s'y conformer."},
+  {cat:"⚖️ Droit pénal", bg:"#EAEAE6", col:"#1A1714",
+   q:"Quel célèbre procès français a consacré que l'obéissance aux ordres n'est pas une excuse pénale ?",
+   opts:["L'affaire Dreyfus","Le procès de Nuremberg (appliqué en France)","L'affaire des faucheurs d'OGM","L'affaire Papon"], ok:3,
+   fb:"L'affaire Papon (1998) a définitivement consacré en France que l'obéissance aux ordres ne constitue pas une excuse pénale face aux crimes contre l'humanité."},
+  {cat:"⚖️ Droit pénal", bg:"#EAEAE6", col:"#1A1714",
+   q:"Dans l'affaire des faucheurs d'OGM, quel argument juridique ont-ils principalement invoqué ?",
+   opts:["La légitime défense classique","L'état de nécessité pour protéger l'environnement","Le droit de grève étendu","L'immunité syndicale"], ok:1,
+   fb:"Les faucheurs d'OGM ont invoqué l'état de nécessité : leur acte illégal visait à prévenir un danger environnemental grave et imminent — argument partiellement accepté par certains juges."},
+  {cat:"⚖️ Droit pénal", bg:"#EAEAE6", col:"#1A1714",
+   q:"Qu'est-ce que le 'droit de résistance à l'oppression' en droit français ?",
+   opts:["Un droit reconnu par le Code pénal","Un droit inscrit dans la DDHC de 1789 sans portée pénale directe","Un motif d'acquittement systématique","Un droit supprimé sous la Ve République"], ok:1,
+   fb:"Le droit de résistance figure dans la Déclaration de 1789 mais n'est pas une cause d'irresponsabilité pénale directement applicable devant les tribunaux."},
+  {cat:"⚖️ Droit pénal", bg:"#EAEAE6", col:"#1A1714",
+   q:"Qu'est-ce que le 'jury nullification' ?",
+   opts:["Le jury annule toute la procédure","Les jurés acquittent malgré des preuves de culpabilité car la loi leur semble injuste","Le procureur retire ses charges","Le juge passe outre le verdict du jury"], ok:1,
+   fb:"La jury nullification est le pouvoir implicite des jurés d'acquitter un accusé dont la culpabilité est établie mais dont la condamnation serait jugée injuste — une forme de désobéissance institutionnelle."},
+  {cat:"⚖️ Droit pénal", bg:"#EAEAE6", col:"#1A1714",
+   q:"Hannah Arendt distingue la désobéissance civile de la délinquance ordinaire par quel critère ?",
+   opts:["La nationalité de l'auteur","Le fait qu'elle soit publique, non-violente et accepte ses conséquences légales","Le niveau d'études de l'auteur","Le montant du préjudice causé"], ok:1,
+   fb:"Pour Arendt, la désobéissance civile est publique, non-violente, et l'auteur accepte d'en subir les conséquences pénales — ce qui la distingue radicalement de la simple délinquance."},
+  {cat:"⚖️ Droit pénal", bg:"#EAEAE6", col:"#1A1714",
+   q:"Quelle affaire française récente illustre la tension entre activisme climatique et droit pénal ?",
+   opts:["L'affaire du Carlton de Lille","Les procès des militants d'Extinction Rebellion","L'affaire Balkany","L'affaire Fillon"], ok:1,
+   fb:"Les procès des militants d'Extinction Rebellion illustrent comment l'activisme environnemental défie le droit pénal, invoquant l'urgence climatique comme état de nécessité."},
+];
+
+// ============================================================
+// ÉTAT
+// ============================================================
+const AVIS   = ['🌸','🦋','🌟','🎯','🌺','🦊','🎀','🌙'];
+const COLORS = ['#C0415A','#3D6B4A','#B07828','#5E3D7A','#2A6B72','#2980B9','#C0392B','#8E44AD'];
+
+let players=[], scores={}, pq={};
+let ci=0, round=0, totalR=10, halfDone=false, answered=false;
+let usedQ=new Set();
+
+// ============================================================
+// GESTION JOUEURS
+// ============================================================
+function addPlayer() {
+  const list=document.getElementById('players-list');
+  if(list.children.length>=8) return;
+  const i=list.children.length;
+  const row=document.createElement('div');
+  row.className='player-row';
+  row.innerHTML=`<div class="avi" style="background:${COLORS[i]}22">${AVIS[i]}</div>
+    <input type="text" placeholder="Prénom du joueur ${i+1}" maxlength="20" oninput="updateCount()">
+    <button class="btn-rm" onclick="this.parentElement.remove();refreshPlh();updateCount()">×</button>`;
+  list.appendChild(row);
+  updateCount();
+}
+function refreshPlh() {
+  document.querySelectorAll('#players-list .player-row').forEach((r,i)=>{
+    r.querySelector('input').placeholder=`Prénom du joueur ${i+1}`;
+    r.querySelector('.avi').textContent=AVIS[i];
+    r.querySelector('.avi').style.background=COLORS[i]+'22';
+  });
+}
+function updateCount() {
+  const rows=document.querySelectorAll('#players-list .player-row');
+  const filled=[...rows].filter(r=>r.querySelector('input').value.trim()).length;
+  document.getElementById('btn-start').disabled=filled<1;
+}
+
+// ============================================================
+// DÉMARRAGE
+// ============================================================
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=~~(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function startGame() {
+  players=[];
+  document.querySelectorAll('#players-list .player-row').forEach((r,i)=>{
+    const n=r.querySelector('input').value.trim()||`Joueur ${i+1}`;
+    players.push({name:n, avi:AVIS[i], col:COLORS[i]});
+  });
+  scores={}; pq={}; usedQ.clear();
+  players.forEach(p=>{scores[p.name]=0; pq[p.name]=[];});
+
+  // Distribuer des questions uniques par joueur et par round
+  const pool=shuffle([...Array(ALL_Q.length).keys()]);
+  let idx=0;
+  for(let r=0;r<totalR;r++){
+    players.forEach(p=>{
+      if(idx>=pool.length) idx=0;
+      pq[p.name].push(pool[idx++]);
+    });
+  }
+
+  ci=0; round=0; halfDone=false;
+  setProgress(0);
+  showScreen('screen-turn');
+  updateTurn();
+}
+
+// ============================================================
+// GESTION DES TOURS
+// ============================================================
+function updateTurn() {
+  const p=players[ci];
+  document.getElementById('turn-name').textContent=`${p.avi} ${p.name}`;
+  document.getElementById('turn-sub').textContent=`Question ${round+1} sur ${totalR}`;
+  updateProgress();
+}
+
+function loadQuestion() {
+  answered=false;
+  const p=players[ci];
+  const qIdx=pq[p.name][round];
+  const q=ALL_Q[qIdx];
+
+  // Cat badge
+  const catEl=document.getElementById('q-cat');
+  catEl.textContent=q.cat;
+  catEl.style.background=q.bg;
+  catEl.style.color=q.col;
+
+  document.getElementById('q-who').textContent=`${p.avi} ${p.name}`;
+  document.getElementById('q-num').textContent=`Q${round+1} / ${totalR}`;
+  document.getElementById('q-text').textContent=q.q;
+
+  // Options
+  const optsEl=document.getElementById('opts');
+  optsEl.innerHTML='';
+  ['A','B','C','D'].forEach((l,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="opt-letter">${l}</span>${q.opts[i]}`;
+    btn.onclick=()=>pick(i,btn,q);
+    optsEl.appendChild(btn);
+  });
+
+  document.getElementById('fb-box').className='fb-box';
+  document.getElementById('fb-box').textContent='';
+  document.getElementById('btn-next').className='btn-next';
+
+  renderScoreboard();
+  showScreen('screen-question');
+}
+
+function pick(idx,btn,q) {
+  if(answered) return;
+  answered=true;
+  const p=players[ci];
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach(b=>b.classList.add('disabled'));
+
+  const fb=document.getElementById('fb-box');
+  if(idx===q.ok){
+    btn.classList.add('correct');
+    scores[p.name]++;
+    fb.textContent='✅ '+q.fb;
+    fb.className='fb-box ok show';
+  } else {
+    btn.classList.add('wrong');
+    btns[q.ok].classList.remove('disabled');
+    btns[q.ok].classList.add('show-ok');
+    fb.textContent='❌ '+q.fb;
+    fb.className='fb-box ko show';
+  }
+
+  // Label bouton suivant
+  const nBtn=document.getElementById('btn-next');
+  const isLast=ci===players.length-1 && round===totalR-1;
+  const isHalf=ci===players.length-1 && round===Math.floor(totalR/2)-1;
+  if(isLast) nBtn.textContent='Voir les résultats 🏆';
+  else if(isHalf && !halfDone) nBtn.textContent='Scores à mi-parcours 📊';
+  else {
+    const next=players[(ci+1)%players.length];
+    nBtn.textContent=players.length>1?`Tour de ${next.avi} ${next.name} →`:'Question suivante →';
+  }
+  nBtn.className='btn-next show';
+}
+
+function nextTurn() {
+  const isHalf=ci===players.length-1 && round===Math.floor(totalR/2)-1;
+  ci=(ci+1)%players.length;
+  if(ci===0) round++;
+  updateProgress();
+
+  if(round>=totalR){ showResult(); return; }
+
+  if(isHalf && !halfDone){
+    halfDone=true;
+    showMid();
+    return;
+  }
+  showScreen('screen-turn');
+  updateTurn();
+}
+
+function resumeGame(){
+  showScreen('screen-turn');
+  updateTurn();
+}
+
+// ============================================================
+// MI-PARCOURS
+// ============================================================
+function showMid(){
+  const sorted=[...players].sort((a,b)=>scores[b.name]-scores[a.name]);
+  document.getElementById('mid-sub').textContent=`Après ${Math.floor(totalR/2)} questions — encore ${totalR-Math.floor(totalR/2)} à jouer !`;
+  const lb=document.getElementById('lb');
+  lb.innerHTML='';
+  sorted.forEach((p,i)=>{
+    const row=document.createElement('div');
+    row.className='lb-row'+(i===0?' first':'');
+    row.innerHTML=`<div class="lb-rank">${i===0?'🥇':i+1}</div>
+      <div class="lb-name">${p.avi} ${p.name}</div>
+      <div class="lb-pts">${scores[p.name]} pt${scores[p.name]>1?'s':''}</div>`;
+    lb.appendChild(row);
+  });
+  showScreen('screen-mid');
+}
+
+// ============================================================
+// SCOREBOARD INLINE
+// ============================================================
+function renderScoreboard(){
+  const sb=document.getElementById('scoreboard');
+  sb.innerHTML='';
+  players.forEach((p,i)=>{
+    const chip=document.createElement('div');
+    chip.className='score-chip'+(i===ci?' active':'');
+    chip.innerHTML=`<div class="avi">${p.avi}</div>
+      <div class="sc-info">
+        <div class="sc-name">${p.name}</div>
+        <div class="sc-pts">${scores[p.name]} pt${scores[p.name]>1?'s':''}</div>
+      </div>
+      <div class="sc-badge">${scores[p.name]} ✦</div>`;
+    sb.appendChild(chip);
+  });
+}
+
+// ============================================================
+// RÉSULTAT FINAL
+// ============================================================
+function showResult(){
+  const sorted=[...players].sort((a,b)=>scores[b.name]-scores[a.name]);
+  document.getElementById('result-winner').textContent=`${sorted[0].avi} ${sorted[0].name}`;
+  document.getElementById('result-sub').textContent=`${scores[sorted[0].name]} bonne${scores[sorted[0].name]>1?'s':''} réponse${scores[sorted[0].name]>1?'s':''} sur ${totalR}`;
+
+  // Podium
+  const pod=document.getElementById('podium');
+  pod.innerHTML='';
+  const order=sorted.length>=3?[sorted[1],sorted[0],sorted[2]]:sorted.length===2?[sorted[1],sorted[0]]:[sorted[0]];
+  const cls=sorted.length>=3?['p2','p1','p3']:['p2','p1'];
+  const medals=['🥇','🥈','🥉'];
+  const ranks=sorted.length>=3?[1,0,2]:[1,0];
+
+  order.forEach((p,i)=>{
+    const col=document.createElement('div');
+    const rk=ranks[i]!==undefined?ranks[i]:i;
+    col.className=`pod-col ${cls[i]||'p3'}`;
+    col.innerHTML=`<div class="pod-avi">${medals[rk]}</div>
+      <div class="pod-name">${p.avi} ${p.name}</div>
+      <div class="pod-pts">${scores[p.name]} pts</div>
+      <div class="pod-block">${rk+1}</div>`;
+    pod.appendChild(col);
+  });
+
+  // Classement complet
+  const fr=document.getElementById('final-rank');
+  fr.innerHTML='';
+  sorted.forEach((p,i)=>{
+    const row=document.createElement('div');
+    row.className='fr-row';
+    row.innerHTML=`<div class="fr-n">${i+1}</div>
+      <div class="fr-avi">${p.avi}</div>
+      <div class="fr-name">${p.name}</div>
+      <div class="fr-pts">${scores[p.name]} pts</div>`;
+    fr.appendChild(row);
+  });
+
+  showScreen('screen-result');
+  launchConfetti();
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function setProgress(pct){
+  document.getElementById('progress-fill').style.width=pct+'%';
+}
+
+function updateProgress(){
+  const total=totalR*players.length;
+  const done=round*players.length+ci;
+  setProgress(Math.min((done/Math.max(total,1))*100,100));
+}
+
+function launchConfetti(){
+  const cols=['#C0415A','#B07828','#3D6B4A','#5E3D7A','#2A6B72','#FAF6EF'];
+  for(let i=0;i<80;i++){
+    setTimeout(()=>{
+      const c=document.createElement('div');
+      c.className='cfti';
+      c.style.cssText=`left:${Math.random()*100}vw;top:-10px;width:7px;height:7px;
+        background:${cols[~~(Math.random()*cols.length)]};
+        animation:fall ${Math.random()*2+2}s ${Math.random()*0.5}s linear forwards;
+        border-radius:${Math.random()>.5?'50%':'2px'};`;
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(),4000);
+    },i*30);
+  }
+}
+
+function resetGame(){
+  players=[]; scores={}; pq={}; usedQ.clear();
+  ci=0; round=0; halfDone=false;
+  setProgress(0);
+  showScreen('screen-intro');
+}
+
+// Init
+updateCount();
+document.querySelectorAll('#players-list input').forEach(i=>i.addEventListener('input',updateCount));
+</script>
+</body>
+</html>
